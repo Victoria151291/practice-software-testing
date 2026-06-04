@@ -8,18 +8,18 @@ test.describe('Shopping Cart', () => {
     test('AddToCart_fromProductDetail_cartBadgeShowsOne', async ({page}) => {
         await page.goto('');
 
-        // Открыть первый товар из каталога
+        // Open the first product from the catalog
         await page.locator('[data-test^="product-"]').first().click();
 
-        // На странице товара запомнить название и добавить в корзину
+        // On the product page, remember the name and add to cart
         await expect(page.locator('[data-test="add-to-cart"]')).toBeVisible();
         const productName = (await page.locator('[data-test="product-name"]').innerText()).trim();
         await page.locator('[data-test="add-to-cart"]').click();
 
-        // Бейдж количества в шапке становится 1
+        // The quantity badge in the header becomes 1
         await expect(page.locator('[data-test="cart-quantity"]')).toHaveText('1');
 
-        // Перейти в корзину и убедиться, что товар там
+        // Go to the cart and confirm the product is there
         await page.locator('[data-test="nav-cart"]').click();
         await expect(page.locator('[data-test="product-title"]')).toContainText(productName);
         await expect(page.locator('[data-test="cart-total"]')).toBeVisible();
@@ -36,7 +36,7 @@ test.describe('Shopping Cart', () => {
 
         await page.locator('[data-test="nav-cart"]').click();
 
-        // Поднять количество до 2 и подтвердить изменение (change-событие)
+        // Bump the quantity to 2 and commit the change (change event)
         const quantity = page.locator('[data-test="product-quantity"]').first();
         await quantity.fill('2');
         await quantity.blur();

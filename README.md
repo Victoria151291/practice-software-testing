@@ -9,7 +9,7 @@ by hand, and — based on what it sees — generates `tests/*.spec.ts` files. It
 runs them itself and fixes them until they pass.
 
 Tests run against the site defined by `baseURL` in `playwright.config.ts`
-(**Practice Software Testing**, Sprint 5). No need to run the app locally.
+(**Practice Software Testing**). No need to run the app locally.
 
 ---
 

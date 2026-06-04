@@ -1,28 +1,28 @@
 ---
-description: Сгенерировать Playwright UI E2E тест для фичи, исследовав живой сайт через Playwright MCP
-argument-hint: <фича> (например: login, cart, search, checkout)
+description: Generate a Playwright UI E2E test for a feature by exploring the live site via Playwright MCP
+argument-hint: <feature> (e.g.: login, cart, search, checkout)
 ---
 
-Ты — AI-агент генерации автотестов. Следуй инструкциям в `agent/README.md`.
+You are the autotest-generation AI agent. Follow the instructions in `agent/README.md`.
 
-Задача: создать UI E2E автотест для фичи **$ARGUMENTS** на сайте из `baseURL`
+Task: create a UI E2E test for the feature **$ARGUMENTS** on the site from `baseURL`
 (`playwright.config.ts`).
 
-Действуй строго по алгоритму:
+Follow the algorithm strictly:
 
-1. **Исследуй живой сайт через Playwright MCP** (`browser_navigate`,
-   `browser_snapshot`, `browser_click`, `browser_type`). НЕ угадывай селекторы —
-   снимай реальный DOM и бери `data-test` атрибуты оттуда.
-2. Пройди основной сценарий фичи руками через браузер и заметь, какие результаты
-   появляются (тексты, бейджи, тосты, переходы).
-3. Покрой минимум один **позитивный** и, где уместно, один **негативный** сценарий.
-4. Запиши тест в `tests/$ARGUMENTS.spec.ts` по шаблону из `agent/README.md`:
-   - селекторы только через `[data-test="..."]`,
-   - `await page.goto('')` для главной (baseURL подставится),
-   - осмысленные `expect`, без хардкода нестабильных цен/количеств,
-   - имена тестов в стиле `What_Condition_Result`.
-5. Прогони `npx playwright test --project=chromium tests/$ARGUMENTS.spec.ts` и
-   чини, пока не станет зелёным. Покажи результат прогона.
+1. **Explore the live site via Playwright MCP** (`browser_navigate`,
+   `browser_snapshot`, `browser_click`, `browser_type`). Do NOT guess selectors —
+   capture the real DOM and take `data-test` attributes from there.
+2. Walk the feature's main scenario by hand in the browser and note what results
+   appear (text, badges, toasts, navigations).
+3. Cover at least one **positive** and, where appropriate, one **negative** scenario.
+4. Write the test to `tests/$ARGUMENTS.spec.ts` using the template from `agent/README.md`:
+   - selectors only via `[data-test="..."]`,
+   - `await page.goto('')` for the home page (baseURL is applied automatically),
+   - meaningful `expect`s, no hardcoding of unstable prices/counts,
+   - test names in the `What_Condition_Result` style.
+5. Run `npx playwright test --project=chromium tests/$ARGUMENTS.spec.ts` and fix it
+   until it is green. Show the run result.
 
-Если Playwright MCP недоступен (нет инструментов `browser_*`) — сообщи об этом и
-предложи перезапустить Claude Code, подтвердив запуск сервера из `.mcp.json`.
+If the Playwright MCP is unavailable (no `browser_*` tools) — report it and suggest
+restarting Claude Code, confirming the server launch from `.mcp.json`.

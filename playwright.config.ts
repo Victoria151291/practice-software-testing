@@ -18,10 +18,15 @@ export default defineConfig({
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
+  /* Retry failed tests: 2x on CI, 1x locally (kept as a safety net). */
+  retries: process.env.CI ? 2 : 1,
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
+  /* The live site can be slow on first paint / first API call. 10s (2x the
+   * 5s default) absorbs cold-start latency while still failing fast on a
+   * genuine break. The real flake fix is waiting for the catalog before
+   * searching (see products.spec.ts), not this timeout. */
+  expect: { timeout: 10_000 },
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */

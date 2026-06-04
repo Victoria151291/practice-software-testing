@@ -1,83 +1,82 @@
-# AI-агент генерации автотестов
+# AI agent for autotest generation
 
-Этот агент создаёт UI E2E автотесты (Playwright) для сайта из `baseURL`
-(`playwright.config.ts` → `https://practicesoftwaretesting.com`, Sprint 5).
+This agent creates UI E2E autotests (Playwright) for the site from `baseURL`
+(`playwright.config.ts` → `https://practicesoftwaretesting.com`).
 
-«Агент» здесь — это **Claude Code с подключённым Playwright MCP**. Он сам
-открывает живой сайт в браузере, исследует его, видит реальные селекторы и
-поведение, и на их основе пишет файлы `tests/*.spec.ts`.
-
----
-
-## Как пользоваться
-
-1. Один раз подключить Playwright MCP (см. `.mcp.json` в корне) и перезапустить
-   Claude Code, подтвердив запуск сервера.
-2. Дать задачу: `/gen-test <фича>` (см. `.claude/commands/gen-test.md`)
-   или просто словами: *«покрой тестами корзину»*.
-3. Агент исследует фичу на живом сайте и запишет `tests/<фича>.spec.ts`.
-4. Агент прогоняет `npx playwright test --project=chromium <файл>` и чинит, пока
-   тест не пройдёт против живого сайта.
+The "agent" here is **Claude Code with the Playwright MCP** connected. It opens
+the actual site in a browser on its own, explores it, sees the real selectors and
+behavior, and writes `tests/*.spec.ts` files based on them.
 
 ---
 
-## Алгоритм агента (обязательный)
+## How to use
 
-1. **Исследовать, а не угадывать.** Открыть нужную страницу через
-   `browser_navigate` и снять `browser_snapshot`. Селекторы брать ТОЛЬКО из
-   реального DOM, а не из памяти.
-2. **Селекторы — через `data-test`.** Всегда `page.locator('[data-test="..."]')`.
-   Не использовать CSS-классы, тексты или xpath, если есть `data-test`.
-3. **Пройти сценарий руками** (через MCP-инструменты `browser_click`,
-   `browser_type`, ...), убедиться, что он реально работает и какие результаты
-   появляются (тексты, бейджи, тосты).
-4. **Записать тест** в `tests/<фича>.spec.ts` по шаблону ниже.
-5. **Проверить запуском.** `npx playwright test --project=chromium <файл>`.
-   Если падает — открыть отчёт/трейс, поправить, повторить. Тест считается
-   готовым только когда он зелёный против живого `baseURL`.
-6. **Без хардкода нестабильных данных.** Цены/количество товаров меняются —
-   проверять структуру и поведение, а не конкретные значения. Для генерации
-   уникальных данных (email при регистрации и т.п.) — `@faker-js/faker`.
+1. Connect the Playwright MCP once (see `.mcp.json` in the root) and restart
+   Claude Code, confirming the server launch.
+2. Give it a task: `/gen-test <feature>` (see `.claude/commands/gen-test.md`)
+   or just ask in plain words: *"cover the cart with tests"*.
+3. The agent explores the feature on the site and writes `tests/<feature>.spec.ts`.
+4. The agent runs `npx playwright test --project=chromium <file>` and fixes it
+   until the test passes against the site from `baseURL`.
 
 ---
 
-## Карта сайта (Sprint 5)
+## Agent algorithm (mandatory)
 
-| Страница            | URL                 | Ключевые `data-test`                                              |
+1. **Explore, don't guess.** Open the needed page via `browser_navigate` and take
+   a `browser_snapshot`. Take selectors ONLY from the real DOM, not from memory.
+2. **Selectors via `data-test`.** Always `page.locator('[data-test="..."]')`.
+   Do not use CSS classes, text, or xpath when a `data-test` exists.
+3. **Walk the scenario by hand** (via the MCP tools `browser_click`,
+   `browser_type`, ...), make sure it actually works and observe what results
+   appear (text, badges, toasts).
+4. **Write the test** to `tests/<feature>.spec.ts` using the template below.
+5. **Verify by running.** `npx playwright test --project=chromium <file>`.
+   If it fails — open the report/trace, fix it, repeat. A test is considered
+   done only when it is green against the live `baseURL`.
+6. **No hardcoding of unstable data.** Prices/product counts change — verify
+   structure and behavior, not specific values. For generating unique data
+   (email on registration, etc.) use `@faker-js/faker`.
+
+---
+
+## Site map
+
+| Page                | URL                 | Key `data-test`                                                  |
 |---------------------|---------------------|------------------------------------------------------------------|
-| Каталог (главная)   | `/`                 | `product-{id}`, `product-name`, `product-price`, `search-query`, `search-submit`, `sort`, `no-results`, `search-term` |
-| Карточка товара     | `/product/{id}`     | `product-name`, `unit-price`, `add-to-cart`, `add-to-favorites`, `increase-quantity`, `quantity` |
-| Корзина             | `/checkout`         | `product-title`, `product-quantity`, `line-price`, `cart-total`, `proceed-1` |
-| Логин               | `/auth/login`       | `email`, `password`, `login-submit`, `login-error`, `register-link` |
-| Регистрация         | `/auth/register`    | поля профиля + `register-submit`                                  |
-| Навигация (header)  | везде               | `nav-sign-in`, `nav-cart`, `cart-quantity`, `nav-menu`, `nav-my-account`, `nav-sign-out` |
+| Catalog (home)      | `/`                 | `product-{id}`, `product-name`, `product-price`, `search-query`, `search-submit`, `sort`, `no-results`, `search-term` |
+| Product detail      | `/product/{id}`     | `product-name`, `unit-price`, `add-to-cart`, `add-to-favorites`, `increase-quantity`, `quantity` |
+| Cart                | `/checkout`         | `product-title`, `product-quantity`, `line-price`, `cart-total`, `proceed-1` |
+| Login               | `/auth/login`       | `email`, `password`, `login-submit`, `login-error`, `register-link` |
+| Register            | `/auth/register`    | profile fields + `register-submit`                               |
+| Navigation (header) | everywhere          | `nav-sign-in`, `nav-cart`, `cart-quantity`, `nav-menu`, `nav-my-account`, `nav-sign-out` |
 
-## Тестовые аккаунты
+## Test accounts
 
-| Роль   | E-mail                                | Пароль     |
-|--------|---------------------------------------|------------|
-| admin  | admin@practicesoftwaretesting.com     | welcome01  |
-| user   | customer@practicesoftwaretesting.com  | welcome01  |
+| Role  | E-mail                                | Password   |
+|-------|---------------------------------------|------------|
+| admin | admin@practicesoftwaretesting.com     | welcome01  |
+| user  | customer@practicesoftwaretesting.com  | welcome01  |
 
-## Полезные факты о поведении
+## Useful behavior facts
 
-- Главная (`/`) — это и есть каталог: карточки `[data-test^="product-"]`.
-- Клик по карточке ведёт на `/product/{id}`.
-- Add to cart показывает toast (ngx-toastr) и увеличивает бейдж
-  `[data-test="cart-quantity"]` в шапке.
-- Логин с неверными данными показывает `[data-test="login-error"]`.
+- The home page (`/`) is the catalog itself: cards are `[data-test^="product-"]`.
+- Clicking a card navigates to `/product/{id}`.
+- Add to cart shows a toast (ngx-toastr) and increments the
+  `[data-test="cart-quantity"]` badge in the header.
+- Login with wrong credentials shows `[data-test="login-error"]`.
 
 ---
 
-## Шаблон теста
+## Test template
 
 ```ts
 import { test, expect } from '@playwright/test';
 
-test.describe('<Фича>', () => {
-  test('<сценарий в стиле What_Condition_Result>', async ({ page }) => {
-    await page.goto('');                       // baseURL подставится сам
-    // ... действия через [data-test="..."] ...
+test.describe('<Feature>', () => {
+  test('<scenario in What_Condition_Result style>', async ({ page }) => {
+    await page.goto('');                       // baseURL is applied automatically
+    // ... actions via [data-test="..."] ...
     await expect(page.locator('[data-test="..."]')).toBeVisible();
   });
 });
