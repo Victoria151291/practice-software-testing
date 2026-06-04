@@ -1,12 +1,18 @@
-.idea/
+# Dependencies
 node_modules/
+
+# Playwright output
 /test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
-.scannerwork/
-mutation.html
-stryker.log
+
+# Claude Code local settings
 settings.local.json
+
+# IDE / editors
+.idea/
 .vscode/
+
+# OS junk
 .DS_Store
