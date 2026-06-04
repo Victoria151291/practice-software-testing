@@ -1,4 +1,4 @@
-# Зависимости и сборка
+.idea/
 node_modules/
 /test-results/
 /playwright-report/
@@ -7,31 +7,6 @@ node_modules/
 .scannerwork/
 mutation.html
 stryker.log
-
-# OS — системные скрытые файлы
-.DS_Store
-.DS_Store?
-._*
-.AppleDouble
-.LSOverride
-.Spotlight-V100
-.Trashes
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-
-# Редакторы / IDE
-.idea/
-.vscode/
 settings.local.json
-*.swp
-*.swo
-*~
-.history/
-
-# Окружение и секреты
-.env.local
-.env.*.local
-
-# Логи
-*.log
+.vscode/
+.DS_Store
